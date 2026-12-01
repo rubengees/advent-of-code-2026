@@ -39,23 +39,19 @@ pub fn run(input: &str) -> (String, String) {
 mod tests {
     use super::*;
     use indoc::indoc;
+    
+    const INPUT: &str = indoc! {"
+        TODO
+    "};
 
     #[test]
     fn test_part1() {
-        let input = indoc! {"
-            TODO
-        "};
-
-        assert_eq!(part1(input), "TODO");
+        assert_eq!(part1(INPUT), "TODO");
     }
 
     #[test]
     fn test_part2() {
-        let input = indoc! {"
-            TODO
-        "};
-
-        assert_eq!(part2(input), "TODO");
+        assert_eq!(part2(INPUT), "TODO");
     }
 }
 EOF
