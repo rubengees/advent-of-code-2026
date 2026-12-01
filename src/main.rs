@@ -1,5 +1,6 @@
 use crate::days::run_day;
 use std::{env, fs, process};
+use std::time::Instant;
 
 mod days;
 
@@ -24,11 +25,14 @@ fn run() -> Result<(), String> {
 
     let contents = contents.trim();
 
+    let start_time = Instant::now();
+
     let (part1, part2) =
         run_day(day, contents).ok_or_else(|| format!("Day {day} is not implemented yet"))?;
 
     println!("Part 1: {part1}");
     println!("Part 2: {part2}");
+    println!("Finished in {:.2?}", start_time.elapsed());
 
     Ok(())
 }
