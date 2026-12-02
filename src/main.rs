@@ -11,7 +11,7 @@ fn main() -> Result<(), anyhow::Error> {
     let day = args
         .get(1)
         .ok_or(anyhow!("Please provide a day number as an argument"))?
-        .parse::<i32>()
+        .parse::<u32>()
         .context("Day argument must be a valid number")?;
 
     let contents = fs::read_to_string("input.txt").context("Failed to read input.txt")?;
