@@ -17,14 +17,16 @@ fn main() -> Result<(), anyhow::Error> {
     let contents = fs::read_to_string("input.txt").context("Failed to read input.txt")?;
     let contents = contents.trim();
 
-    let start_time = Instant::now();
+    for part in 1..=2 {
+        let start_time = Instant::now();
+        let result = run_day(day, part, contents);
+        let elapsed = start_time.elapsed();
 
-    let (part1, part2) =
-        run_day(day, contents).ok_or_else(|| anyhow!("Day {day} is not implemented yet"))?;
-
-    println!("Part 1: {part1}");
-    println!("Part 2: {part2}");
-    println!("Finished in {:.2?}", start_time.elapsed());
+        match result {
+            Some(result) => println!("Part {part}: {result} ({:.2?})", elapsed),
+            None => println!("Part {part}: Not implemented"),
+        }
+    }
 
     Ok(())
 }

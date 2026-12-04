@@ -47,25 +47,21 @@ pub fn part2(input: &str) -> String {
             let distance_y = y2.checked_sub(y1)?;
 
             // Avoid duplicates
-            if distance_x <= 0 {
+            if distance_x == 0 {
                 return None;
             }
 
             let t1 = (x1.checked_sub(distance_y)?, y1 + distance_x);
             let t2 = (x2.checked_sub(distance_y)?, y2 + distance_x);
 
-            return if set.contains(&t1) && set.contains(&t2) {
+            if set.contains(&t1) && set.contains(&t2) {
                 Some(())
             } else {
                 None
-            };
+            }
         })
         .count()
         .to_string()
-}
-
-pub fn run(input: &str) -> (String, String) {
-    (part1(input), part2(input))
 }
 
 #[cfg(test)]

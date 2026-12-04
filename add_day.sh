@@ -31,10 +31,6 @@ pub fn part2(input: &str) -> String {
     "TODO".to_string()
 }
 
-pub fn run(input: &str) -> (String, String) {
-    (part1(input), part2(input))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,8 +67,8 @@ if ! grep -q "mod day${DAY};" "$MOD_FILE"; then
     fi
 fi
 
-if ! grep -q "^[[:space:]]*${DAY} =>" "$MOD_FILE"; then
-    sed -i "s/\([[:space:]]*\)_ => None,/\1${DAY} => Some(day${DAY}::run(input)),\n\1_ => None,/" "$MOD_FILE"
+if ! grep -qF "(${DAY}, 1) =>" "$MOD_FILE"; then
+    sed -i "s/\([[:space:]]*\)_ => None,/\1(${DAY}, 1) => Some(day${DAY}::part1(input)),\n\1(${DAY}, 2) => Some(day${DAY}::part2(input)),\n\1_ => None,/" "$MOD_FILE"
 fi
 
 echo "Updated $MOD_FILE"

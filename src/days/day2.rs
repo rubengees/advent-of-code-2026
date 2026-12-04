@@ -34,10 +34,6 @@ pub fn part2(input: &str) -> String {
     part1(sorted_input.as_str())
 }
 
-pub fn run(input: &str) -> (String, String) {
-    (part1(input), part2(input))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
