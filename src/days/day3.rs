@@ -3,8 +3,27 @@ use std::collections::HashSet;
 
 pub fn part1(input: &str) -> String {
     let width = input.lines().next().unwrap_or_default().len();
+    let set = input_to_set(input);
 
-    let set = input
+    set.iter()
+        .cloned()
+        .map(|(x, y)| {
+            let search_range = 1..usize::min(width - x, width - y);
+
+            search_range
+                .filter(|i| {
+                    set.contains(&(x + i, y))
+                        && set.contains(&(x, y + i))
+                        && set.contains(&(x + i, y + i))
+                })
+                .count()
+        })
+        .sum::<usize>()
+        .to_string()
+}
+
+fn input_to_set(input: &str) -> HashSet<(usize, usize)> {
+    input
         .lines()
         .enumerate()
         .flat_map(|(y, line)| {
@@ -13,62 +32,34 @@ pub fn part1(input: &str) -> String {
                 _ => None,
             })
         })
-        .collect::<HashSet<(usize, usize)>>();
-
-    set.iter()
-        .map(|(x, y)| {
-            let bound = usize::min(width - x, width - y);
-            let mut count = 0;
-
-            for i in 1..bound {
-                if set.contains(&(x + i, *y))
-                    && set.contains(&(*x, y + i))
-                    && set.contains(&(x + i, *y + i))
-                {
-                    count += 1;
-                }
-            }
-
-            count
-        })
-        .sum::<u32>()
-        .to_string()
+        .collect::<HashSet<(usize, usize)>>()
 }
 
 pub fn part2(input: &str) -> String {
-    let set = input
-        .lines()
-        .enumerate()
-        .flat_map(|(y, line)| {
-            line.chars().enumerate().filter_map(move |(x, c)| match c {
-                '#' => Some((x as i32, y as i32)),
-                _ => None,
-            })
-        })
-        .collect::<HashSet<(i32, i32)>>();
+    let set = input_to_set(input);
 
     set.iter()
+        .cloned()
         .sorted()
-        .permutations(2)
-        .filter_map(|perm| {
-            let (x1, y1) = perm[0];
-            let (x2, y2) = perm[1];
+        .array_combinations()
+        .filter_map(|[(x1, y1), (x2, y2)]| {
+            let distance_x = x2.checked_sub(x1)?;
+            let distance_y = y2.checked_sub(y1)?;
 
-            let distance_x = x2 - x1;
-            let distance_y = y2 - y1;
+            // Avoid duplicates
+            if distance_x <= 0 {
+                return None;
+            }
 
-            let t1 = &(x1 - distance_y, y1 + distance_x);
-            let t2 = &(x2 - distance_y, y2 + distance_x);
+            let t1 = (x1.checked_sub(distance_y)?, y1 + distance_x);
+            let t2 = (x2.checked_sub(distance_y)?, y2 + distance_x);
 
-            return if set.contains(t1) && set.contains(t2) {
-                let result = vec![perm[0].clone(), perm[1].clone(), t1.clone(), t2.clone()];
-
-                Some(result.into_iter().sorted().collect_vec())
+            return if set.contains(&t1) && set.contains(&t2) {
+                Some(())
             } else {
                 None
             };
         })
-        .unique()
         .count()
         .to_string()
 }
