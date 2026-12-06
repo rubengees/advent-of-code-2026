@@ -2,6 +2,7 @@ mod day1;
 mod day2;
 mod day3;
 mod day4;
+mod day5;
 
 pub fn run_day(day: u32, part: u32, input: &str) -> Option<String> {
     match (day, part) {
@@ -13,6 +14,8 @@ pub fn run_day(day: u32, part: u32, input: &str) -> Option<String> {
         (3, 2) => Some(day3::part2(input)),
         (4, 1) => Some(day4::part1(input)),
         (4, 2) => Some(day4::part2(input)),
+        (5, 1) => Some(day5::part1(input)),
+        (5, 2) => Some(day5::part2(input)),
         _ => None,
     }
 }
