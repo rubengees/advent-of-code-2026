@@ -64,7 +64,7 @@ fn oct(input: u32) -> u32 {
 
     while remainder > 0 {
         result.push(remainder % 8);
-        remainder = remainder / 8;
+        remainder /= 8;
     }
 
     result.iter().rev().fold(0, |acc, &d| acc * 10 + d)
