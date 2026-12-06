@@ -26,7 +26,7 @@ fn find_shortest_repeat(line: &str) -> usize {
                 }
             }
 
-            return true;
+            true
         });
 
         if matches {
