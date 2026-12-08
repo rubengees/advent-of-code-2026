@@ -11,10 +11,12 @@ pub fn part1(input: &str) -> String {
 
     let mut current_layer = seen.clone();
 
+    // Move inwards layer by layer until all values in the map are consumed. The last layer contains
+    // only one item which is the center we are looking for.
     while current_layer.len() > 1 {
         current_layer = current_layer
             .into_iter()
-            .flat_map(|curr| map.get(curr).unwrap().iter().filter(|x| !seen.contains(x)))
+            .flat_map(|curr| map[curr].iter().filter(|x| !seen.contains(x)))
             .collect();
 
         for x in current_layer.iter().cloned() {
@@ -26,7 +28,7 @@ pub fn part1(input: &str) -> String {
 }
 
 fn parse(input: &str) -> HashMap<u32, Vec<u32>> {
-    let mut result: HashMap<u32, Vec<u32>> = HashMap::new();
+    let mut result = HashMap::new();
 
     for line in input.lines() {
         let Some((left, right)) = line.split_once("-") else {
@@ -49,8 +51,90 @@ fn parse(input: &str) -> HashMap<u32, Vec<u32>> {
     result
 }
 
-pub fn part2(_input: &str) -> String {
-    "TODO".to_string()
+const COORDINATES_ONE: (usize, usize) = (47, 30);
+const COORDINATES_TWO: (usize, usize) = (29, 59);
+const COORDINATES_THREE: (usize, usize) = (56, 35);
+
+// Found manually.
+const START_X: usize = 20;
+const START_Y: usize = 26;
+
+// Loop until the coordinates for ID 1 match the puzzle to avoid having to rotate the coordinate
+// matrix. Might be a contender for the worst AoC solution.
+pub fn part2(input: &str) -> String {
+    loop {
+        let coordinates = calculate_coordinates(&parse(input));
+
+        if coordinates[&1] != COORDINATES_ONE
+            || coordinates[&2] != COORDINATES_TWO
+            || coordinates[&3] != COORDINATES_THREE
+        {
+            continue;
+        }
+
+        let (x, y) = coordinates[&2026];
+
+        return format!("{x},{y}");
+    }
+}
+
+fn calculate_coordinates(map: &HashMap<u32, Vec<u32>>) -> HashMap<u32, (usize, usize)> {
+    let &start = map
+        .iter()
+        .find_map(|(x, values)| if values.len() == 2 { Some(x) } else { None })
+        .unwrap();
+
+    // Build the top border by picking a random corner and collecting all connections to the next
+    // corner. Could also be the bottom or a side border so we would need to rotate the coordinate
+    // matrix later based on the three reference coordinates.
+    let mut top_border = vec![start];
+
+    while let Some(next) = map
+        .get(top_border.last().unwrap())
+        .unwrap()
+        .iter()
+        .find(|x| !top_border.contains(x) && map.get(x).unwrap().len() <= 3)
+    {
+        top_border.push(*next);
+
+        if map.get(next).unwrap().len() == 2 {
+            break;
+        }
+    }
+
+    let mut coordinates: HashMap<u32, (usize, usize)> = top_border
+        .iter()
+        .enumerate()
+        .map(|(index, &x)| (x, (START_X + index, START_Y)))
+        .collect();
+
+    let mut reverse_coordinates: HashMap<(usize, usize), u32> = coordinates
+        .clone()
+        .into_iter()
+        .map(|(k, v)| (v, k))
+        .collect();
+
+    let width = coordinates.len();
+
+    // Walk through the lines from top to bottom by looking up the connections of the position
+    // above which can only have one connection that is not in the coordinates yet.
+    for y in START_Y + 1..width + START_Y {
+        for x in START_X..width + START_X {
+            let candidates = map
+                .get(reverse_coordinates.get(&(x, y - 1)).unwrap())
+                .unwrap();
+
+            let next = candidates
+                .iter()
+                .filter(|x| !coordinates.contains_key(x))
+                .collect_vec();
+
+            coordinates.insert(*next[0], (x, y));
+            reverse_coordinates.insert((x, y), *next[0]);
+        }
+    }
+
+    coordinates
 }
 
 #[cfg(test)]
@@ -73,8 +157,5 @@ mod tests {
         assert_eq!(part1(INPUT), "6");
     }
 
-    #[test]
-    fn test_part2() {
-        assert_eq!(part2(INPUT), "TODO");
-    }
+    // No test since the solution only works for the real input, not the test input.
 }
